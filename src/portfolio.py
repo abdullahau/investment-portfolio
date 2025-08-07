@@ -57,11 +57,12 @@ class Portfolio:
         """Populates the trade DataFrame from the transaction log."""
         print("Preparing trade log...")
         trade_log = self.processor.get_log_for_action("trade")
-        self.holdings["trade"].update(
-            trade_log.groupby(["Date", "Symbol"])["Quantity"]
-            .sum()
-            .unstack(fill_value=0)
-        )
+        if not trade_log.empty:
+            self.holdings["trade"].update(
+                trade_log.groupby(["Date", "Symbol"])["Quantity"]
+                .sum()
+                .unstack(fill_value=0)
+            )
 
     def _fetch_price_data(self):
         """Fetches and prepares price and split data for all symbols."""
@@ -162,12 +163,13 @@ class Portfolio:
         """Calculates and aggregates all income transactions from the log."""
         print("Calculating portfolio income...")
         income_log = self._get_converted_log("income")
-        income_pivot = (
-            income_log.groupby([income_log.index, "Symbol"])["Amount"]
-            .sum()
-            .unstack(fill_value=0)
-        )
-        self.holdings["income"].update(income_pivot)
+        if not income_log.empty:
+            income_pivot = (
+                income_log.groupby([income_log.index, "Symbol"])["Amount"]
+                .sum()
+                .unstack(fill_value=0)
+            )
+            self.holdings["income"].update(income_pivot)
 
     def _cumulative_split_factors(self, split_series: pd.Series) -> pd.Series:
         """
