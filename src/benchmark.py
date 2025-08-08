@@ -31,7 +31,6 @@ class Benchmark:
         self.processor = TransactionProcessor(trans_log)
 
         self.simulation_df = pd.DataFrame(index=self.date_range)
-        print("Benchmark object initialized.")
 
     def _buy_order(self, cash_to_invest):
         """Calculates buy transaction details based on config fees."""
@@ -63,7 +62,6 @@ class Benchmark:
         """
         Fetches and correctly prepares the historical data for the benchmark index.
         """
-        print(f"Fetching market data for benchmark: {self.benchmark_symbol}...")
         hist = self.data_provider.get_history(
             self.benchmark_symbol, self.date_range.min(), self.last_market_day
         )
@@ -88,9 +86,6 @@ class Benchmark:
         """
         Prepares the NetDeposit series by converting all cash flows to the base currency.
         """
-        print(
-            f"Preparing and converting cash flows to base currency ({config.BASE_CURRENCY})..."
-        )
         cash_flow_log = self.processor.get_log_for_action("cash_flow").copy()
 
         non_base_currencies = (
@@ -150,7 +145,6 @@ class Benchmark:
                 )
                 self.simulation_df.loc[initial_deposit_index, "TradeTrigger"] = "Buy"
 
-        print("Running benchmark simulation...")
         for i in range(1, len(self.simulation_df)):
             today = self.simulation_df.index[i]
             yesterday = self.simulation_df.index[i - 1]
@@ -232,8 +226,6 @@ class Benchmark:
             self.simulation_df.loc[today, "TotalValue"] = (
                 self.simulation_df.loc[today, "PortfolioValue"] + total_cash
             )
-
-        print("Benchmark simulation complete.")
 
     def get_results(self):
         """Returns the completed simulation DataFrame."""
