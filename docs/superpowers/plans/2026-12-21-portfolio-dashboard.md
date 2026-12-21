@@ -15,7 +15,7 @@
 - Use `uv` for every Python command (`uv add`, `uv run pytest`). Never call `pip` or bare `python`.
 - No npm, no frontend build step, and no CDN. The JS files live in `src/portfolio/web/static/vendor/`.
 - No database. All state lives in files under `PORTFOLIO_DATA_DIR` (default `data/`).
-- Personal data never goes into git. Tests use only `examples/` and the two tracked redacted PDFs. A test that needs local data is skipped when that data is absent.
+- Personal data never goes into git. Tests use only `examples/` and the two made-up statements in `tests/fixtures/sarwa/` (built by `scripts/make_example_statement.py`). A test that needs local data is skipped when that data is absent.
 - Write parser output once. Change `data/ledger/sarwa/<period>.json` only on an explicit re-parse.
 - Report all values in USD. FX: AED to USD from the `AEDUSD=X` close. If that is missing, use the fixed rate 1/3.6725.
 - Config defaults: `BENCHMARK="VOO"`, `TAX_RATE=0.30`, `FLAT_FEE=1.0`, `FEE_RATE=0.0025`, `FEE_FLAG_PCT=0.005`, `HOLDINGS_TOLERANCE=0.0001`.
@@ -105,7 +105,7 @@ VOO is `listed` here but has a manual price file. The price store (Task 5) prefe
 - Produces: `holdings_at(tables: dict) -> dict[str, float]` (symbol to quantity, from the `Holdings` table).
 - Produces: `redact(src: Path, dst: Path, texts: list[str]) -> None`. Port from `tools/0-clean-statements.py`: blank the texts on page 1 and drop the last two pages.
 
-- [ ] **Step 1:** Write `test_parse_example_statements`. For `data/statements/redacted/February2023.pdf`, the period is `"2023-February"` and `"Transaction"` is in the tables. For `September2025.pdf`, the period is `"2025-September"` and `"Holdings"` is in the tables and not empty.
+- [ ] **Step 1:** Write `test_parse_example_statements`. For `tests/fixtures/sarwa/February2023.pdf`, the period is `"2023-February"` and `"Transaction"` is in the tables. For `tests/fixtures/sarwa/September2025.pdf`, the period is `"2025-September"` and `"Holdings"` is in the tables and not empty.
 - [ ] **Step 2:** Write `test_parse_new_skips_existing`. Copy one PDF into `tmp/in`. The first call returns 1 period. The second call returns `[]`. With `force=True` it returns 1 again.
 - [ ] **Step 3:** Write `test_rows_match_legacy_log`. Mark it `skipif(not Path("data/transaction-log/us_mkt_transactions.csv").exists())`. Build `to_rows` for all periods in `tools/raw-data/sarwa_trade.json`. Compare it with the legacy CSV, filtered to `Source == "Sarwa Trade"`: on `(Date, Type, Symbol, round(Quantity,6), round(Amount,2))` the multisets are equal.
 - [ ] **Step 4:** Write `test_redact_removes_text`. Make a 3-page PDF with fitz, with "SECRET NAME" on page 1. After `redact`, page 1 text does not contain it, and the page count is 1.
@@ -309,7 +309,7 @@ VOO is `listed` here but has a manual price file. The price store (Task 5) prefe
   - Each `POST` calls `invalidate` and returns the HTMX partial.
 - Validation errors return 422 with the field name, and write nothing.
 
-- [ ] **Step 1:** Write `test_upload_and_parse`. Upload `February2023.pdf`. Expect `ledger/sarwa/2023-February.json` to exist and the response to list that period.
+- [ ] **Step 1:** Write `test_upload_and_parse`. Upload `tests/fixtures/sarwa/February2023.pdf`. Expect `ledger/sarwa/2023-February.json` to exist and the response to list that period.
 - [ ] **Step 2:** Write `test_edit_via_form`. POST an `edit` for the ACME sell price. Then `GET /holdings/ACME` shows the new price.
 - [ ] **Step 3:** Write `test_bad_manual_row_rejected`. POST Date "2024-13-40" and Quantity "abc". Expect 422 with "Date" in the body, and `manual.csv` unchanged, byte for byte.
 - [ ] **Step 4:** Run, implement, run. Expected: PASS. Commit: `"Add review page with ingest, corrections and manual rows"`.
@@ -345,7 +345,12 @@ VOO is `listed` here but has a manual price file. The price store (Task 5) prefe
 - [ ] **Step 1:** Delete the old files. Run `uv run pytest` and `uv run ruff check src tests`. Expected: all pass, and no imports of the deleted modules remain.
 - [ ] **Step 2:** Run `docker compose up -d --build`, then `docker compose exec portfolio-app curl -s localhost:8000/ | grep -c "Total value"`. Expected: `1`.
 - [ ] **Step 3:** Show the owner the Caddy diff. After approval, apply it, run `docker compose restart caddy` in `home/deploy`, and fetch the page from a tailnet device: 200. From outside the tailnet, the name does not resolve or the request returns 403.
-- [ ] **Step 4:** Commit: `"Add Docker deploy, rewrite README, remove legacy code"`.
+- [ ] **Step 4:** In the README, add a section "Later: a custom domain (portfolio.abdullah.run)". Write it as instructions only, and do not apply them now:
+  1. Add a DNS A record `portfolio.abdullah.run → 100.107.165.88`, the server's tailnet IP. Only tailnet devices can reach that address, so the name stays private.
+  2. Let's Encrypt cannot reach a tailnet IP, so the HTTP challenge fails. Use the DNS challenge instead: build Caddy with the DNS plugin for the domain's DNS provider (`xcaddy build --with github.com/caddy-dns/<provider>`), and give it an API token through the environment.
+  3. Add a site block `portfolio.abdullah.run { tls { dns <provider> {env.DNS_API_TOKEN} } @outside not remote_ip 100.64.0.0/10; respond @outside 403; reverse_proxy portfolio-app:8000 }`.
+  4. Keep the `ts.net` block until the new name works from each device, then remove the old block.
+- [ ] **Step 5:** Commit: `"Add Docker deploy, rewrite README, remove legacy code"`.
 
 ---
 

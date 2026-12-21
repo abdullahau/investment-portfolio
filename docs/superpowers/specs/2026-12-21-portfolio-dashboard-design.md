@@ -193,7 +193,7 @@ Keep `transaction_map.json`. It maps each raw type to one action: `trade`, `cash
 data/
   statements/
     sarwa/            PDFs for ingestion (git ignores this folder)
-    redacted/         two redacted examples (tracked), the rest local
+    redacted/         redacted copies (local only)
   ledger/             git ignores this folder
     sarwa/<period>.json   parser output, never edited
     manual.csv
@@ -257,7 +257,7 @@ Move the logic of the current `src/*.py` into these modules. Then delete the old
 
 - Use pytest with the `examples/` data.
 - Write tests with known answers for FIFO lots, XIRR, TWR, both benchmark lines (with hand-checked cash pool cases), the application of corrections, and orphan detection.
-- Write a parser test against the two tracked redacted statements.
+- Write a parser test against the two made-up statements in `tests/fixtures/sarwa/`. `scripts/make_example_statement.py` builds them from real statements: it keeps the layout and replaces every value.
 
 ## 14. Approaches considered
 

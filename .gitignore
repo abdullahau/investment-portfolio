@@ -30,12 +30,8 @@ __pypackages__/
 .venv
 
 
-# Broker statements stay local. Only two redacted examples are tracked.
-data/statements/*
-!data/statements/redacted/
-data/statements/redacted/*
-!data/statements/redacted/February2023.pdf
-!data/statements/redacted/September2025.pdf
+# Broker statements stay local. Made-up fixtures live in tests/fixtures/.
+data/statements/
 
 # Personal data stays local (see docs/superpowers/specs/2026-12-21-portfolio-dashboard-design.md)
 data/transaction-log/*
