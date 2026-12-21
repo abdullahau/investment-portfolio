@@ -3,8 +3,8 @@
 import fitz  # PyMuPDF
 from src import config
 
-input_folder = config.RAW_DATA_DIR / "original-statements"
-output_folder = config.RAW_DATA_DIR / "redacted-statements"
+input_folder = config.DATA_DIR / "statements" / "sarwa"
+output_folder = config.DATA_DIR / "statements" / "redacted"
 
 texts_to_remove = [config.ACCOUNT_NAME, config.ACCOUNT_NUM]
 

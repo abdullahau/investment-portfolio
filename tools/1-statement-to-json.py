@@ -140,7 +140,7 @@ def process_statements(input_folder, output_file):
 if __name__ == "__main__":
     # Process Statements & Store as JSON
     process_statements(
-        input_folder=config.RAW_DATA_DIR / "redacted-statements",
+        input_folder=config.DATA_DIR / "statements" / "redacted",
         output_file=config.RAW_DATA_DIR / "sarwa_trade.json",
     )
 
@@ -152,5 +152,5 @@ if __name__ == "__main__":
     # pd.DataFrame(loaded_data['2024-December']['Holdings'])
 
     # # Inspect Single Statement Dataframes
-    # december2024 = process_statement('tools/raw-data/redacted-statements/December2024.pdf')[1]
+    # december2024 = process_statement('data/statements/redacted/December2024.pdf')[1]
     # december2024['Income']

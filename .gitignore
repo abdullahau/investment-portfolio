@@ -29,5 +29,10 @@ __pypackages__/
 .env
 .venv
 
-# Unredacted Statements
-tools/raw-data/original-statements/*
+
+# Broker statements stay local. Only two redacted examples are tracked.
+data/statements/*
+!data/statements/redacted/
+data/statements/redacted/*
+!data/statements/redacted/February2023.pdf
+!data/statements/redacted/September2025.pdf
