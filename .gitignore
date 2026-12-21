@@ -36,3 +36,16 @@ data/statements/*
 data/statements/redacted/*
 !data/statements/redacted/February2023.pdf
 !data/statements/redacted/September2025.pdf
+
+# Personal data stays local (see docs/superpowers/specs/2026-12-21-portfolio-dashboard-design.md)
+data/transaction-log/*
+!data/transaction-log/transaction_map.json
+data/manual-source/
+data/cache/
+data/ledger/
+data/assets/
+tools/raw-data/*
+!tools/raw-data/__init__.py
+tools/*.ipynb
+tools/*.png
+notebooks/main*.ipynb
